@@ -1,0 +1,46 @@
+#include <Servo.h>
+
+const int sensorA = 2;   // Sensor que activa (lleva el servo a 90°)
+const int sensorB = 3;   // Sensor que resetea (lleva el servo a 0°)
+
+const int servoPin = 6;  // Servo
+
+Servo miServo;
+
+// Variables para detectar flancos del pulso
+int lastA = HIGH;
+int lastB = HIGH;
+
+void setup() {
+  pinMode(sensorA, INPUT);
+  pinMode(sensorB, INPUT);
+
+  miServo.attach(servoPin);
+  miServo.write(0);   // Posición inicial
+
+  Serial.begin(9600);
+}
+
+void loop() {
+
+  int valueA = digitalRead(sensorA);
+  int valueB = digitalRead(sensorB);
+
+  // === Sensor A: mover a 90° (cuando llega el pulso) ===
+  if (valueA == HIGH && lastA == LOW) {   // flanco de subida
+    miServo.write(90);
+    Serial.println("Servo => 90°");
+  }
+
+  // === Sensor B: volver a 0° ===
+  if (valueB == HIGH && lastB == LOW) {   // flanco de subida
+    miServo.write(0);
+    Serial.println("Servo => 0°");
+  }
+
+  // Guardar los últimos estados
+  lastA = valueA;
+  lastB = valueB;
+
+  delay(5);  // estabilidad
+}
